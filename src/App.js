@@ -1,23 +1,51 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import "./App.css";
+
+const STORAGE_KEY = "products";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+
+  const [products, setProducts] = useState(() => {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    return Array.isArray(data) ? data : [];
+  });
+
+  const handleLogin = (userName) => {
+    setIsLoggedIn(true);
+    setPopupMessage(`Welcome ${userName || "User"}! Login successful.`);
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setPopupMessage("");
+  };
+
+  const updateProducts = (updater) => {
+    setProducts((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app-shell">
+      {isLoggedIn ? (
+        <Dashboard
+          products={products}
+          setProducts={updateProducts}
+          onLogout={handleLogout}
+          popupMessage={popupMessage}
+          onClosePopup={() => setPopupMessage("")}
+        />
+      ) : (
+        <Login onLogin={handleLogin} />
+      )}
+      <span className="project-mark">@MIET</span>
     </div>
   );
 }
